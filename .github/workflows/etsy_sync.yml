@@ -1,0 +1,49 @@
+name: Etsy data sync
+on:
+  workflow_dispatch:
+    inputs:
+      full_refresh:
+        description: Safely request a full API refresh
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 5 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: etsy-data-pipeline-production
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ETSY_KEYSTRING: ${{ secrets.ETSY_KEYSTRING }}
+      ETSY_SHARED_SECRET: ${{ secrets.ETSY_SHARED_SECRET }}
+      ETSY_ACCESS_TOKEN: ${{ secrets.ETSY_ACCESS_TOKEN }}
+      ETSY_REFRESH_TOKEN: ${{ secrets.ETSY_REFRESH_TOKEN }}
+      ETSY_SHOP_ID: ${{ secrets.ETSY_SHOP_ID }}
+      ETSY_SHOP_NAME: 3UpLabs
+      GOOGLE_SHEETS_SPREADSHEET_ID: ${{ secrets.GOOGLE_SHEETS_SPREADSHEET_ID }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      BUYER_HASH_SALT: ${{ secrets.BUYER_HASH_SALT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: python -m pip install --upgrade pip && pip install -e '.[dev]'
+      - run: ruff check .
+      - run: pytest -q
+      - name: Sync
+        run: python -m etsy_pipeline run ${{ inputs.full_refresh && '--full-refresh' || '' }}
+      - name: Upload safe failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etsy-pipeline-diagnostics-${{ github.run_id }}
+          path: |
+            reports/
+            *.log
+          if-no-files-found: ignore
+          retention-days: 7

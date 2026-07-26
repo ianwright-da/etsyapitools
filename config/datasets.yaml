@@ -1,0 +1,11 @@
+schema_version: 1
+raw:
+  enabled: true
+  private_order_payloads: false
+  download_images: false
+incremental:
+  receipts: creation_min
+  payments: min_created
+  ledger_entries: min_created
+  reviews: min_created
+request_delay_seconds: 0

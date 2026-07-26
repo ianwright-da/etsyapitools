@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+*.log
+credentials*.json
+data/raw/
+data/private_raw/
+data/normalized/
+data/state/
+data/images/
