@@ -1,0 +1,20 @@
+[build-system]
+requires=["hatchling"]
+build-backend="hatchling.build"
+[project]
+name="etsy-data-pipeline"
+version="1.0.0"
+description="Privacy-conscious Etsy Open API v3 to Google Sheets pipeline for 3UpLabs"
+requires-python=">=3.12"
+dependencies=["requests>=2.32","google-api-python-client>=2.140","google-auth>=2.34","google-auth-httplib2>=0.2","python-dotenv>=1.0","pydantic>=2.8","pydantic-settings>=2.4","tenacity>=9.0","PyYAML>=6.0"]
+[project.optional-dependencies]
+dev=["pytest>=8.3","ruff>=0.6"]
+[tool.hatch.build.targets.wheel]
+packages=["src/etsy_pipeline"]
+[tool.pytest.ini_options]
+pythonpath=["src"]
+[tool.ruff]
+target-version="py312"
+line-length=100
+[tool.ruff.lint]
+select=["F"]
